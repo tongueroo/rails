@@ -80,7 +80,7 @@ module ActionMailer
       #
       # If config.paths was accessed before, config.autoload_paths is going to
       # have whatever paths["test/mailers/previews"] had when cached.
-      app.config.autoload_paths.concat(options.preview_paths)
+      # app.config.autoload_paths.concat(options.preview_paths)
     end
 
     initializer "action_mailer.compile_config_methods" do
