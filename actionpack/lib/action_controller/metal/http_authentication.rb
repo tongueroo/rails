@@ -109,6 +109,9 @@ module ActionController
       end
 
       def has_basic_credentials?(request)
+        puts "has_basic_credentials? request #{request}"
+        puts "request.authorization.present? #{request.authorization.present?.inspect}"
+        puts "request.authorization #{request.authorization.inspect}"
         request.authorization.present? && (auth_scheme(request).downcase == "basic")
       end
 
