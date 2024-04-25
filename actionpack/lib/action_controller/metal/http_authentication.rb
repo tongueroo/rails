@@ -134,6 +134,7 @@ module ActionController
 
       def authentication_request(controller, realm, message)
         message ||= "HTTP Basic: Access denied.\n"
+        puts "authentication_request 1 realm: #{realm} message: #{message}"
         controller.headers["WWW-Authenticate"] = %(Basic realm="#{realm.tr('"', "")}")
         controller.status = 401
         controller.response_body = message
@@ -216,7 +217,7 @@ module ActionController
       # First try the password as a ha1 digest password. If this fails, then try it as a plain
       # text password.
       def validate_digest_response(request, realm, &password_procedure)
-        secret_key  = secret_token(request)
+        secret_key = secret_token(request)
         credentials = decode_credentials_header(request)
         valid_nonce = validate_nonce(secret_key, request, credentials[:nonce])
 
@@ -225,7 +226,7 @@ module ActionController
           return false unless password
 
           method = request.get_header("rack.methodoverride.original_method") || request.get_header("REQUEST_METHOD")
-          uri    = credentials[:uri]
+          uri = credentials[:uri]
 
           [true, false].any? do |trailing_question_mark|
             [true, false].any? do |password_is_ha1|
@@ -275,13 +276,14 @@ module ActionController
 
       def authentication_request(controller, realm, message = nil)
         message ||= "HTTP Digest: Access denied.\n"
+        puts "authentication_request 2 realm: #{realm} message: #{message}"
         authentication_header(controller, realm)
         controller.status = 401
         controller.response_body = message
       end
 
       def secret_token(request)
-        key_generator  = request.key_generator
+        key_generator = request.key_generator
         http_auth_salt = request.http_auth_salt
         key_generator.generate_key(http_auth_salt)
       end
@@ -499,12 +501,12 @@ module ActionController
 
       # Takes +raw_params+ and turns it into an array of parameters.
       def params_array_from(raw_params)
-        raw_params.map { |param| param.split %r/=(.+)?/ }
+        raw_params.map { |param| param.split %r{=(.+)?} }
       end
 
       # This removes the <tt>"</tt> characters wrapping the value.
       def rewrite_param_values(array_params)
-        array_params.each { |param| (param[1] || +"").gsub! %r/^"|"$/, "" }
+        array_params.each { |param| (param[1] || +"").gsub! %r{^"|"$}, "" }
       end
 
       WHITESPACED_AUTHN_PAIR_DELIMITERS = /\s*#{AUTHN_PAIR_DELIMITERS}\s*/
@@ -549,6 +551,7 @@ module ActionController
       # * +realm+ - String realm to use in the header.
       def authentication_request(controller, realm, message = nil)
         message ||= "HTTP Token: Access denied.\n"
+        puts "authentication_request 3 realm: #{realm} message: #{message}"
         controller.headers["WWW-Authenticate"] = %(Token realm="#{realm.tr('"', "")}")
         controller.__send__ :render, plain: message, status: :unauthorized
       end
